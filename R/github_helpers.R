@@ -1,18 +1,10 @@
 library(httr)
 
 load_github_database <- function() {
-  github_token <- Sys.getenv("GITHUB_PAT")
-  
-  if(github_token == "")
-    stop("GitHub token is not configured.")
-  
-  url <- paste0("https://api.github.com/repos/nazimm608/sync-dashboard/contents/",
+  url <- paste0("https://raw.githubusercontent.com/nazimm608/sync-dashboard/main/",
                 "data/combined_data_adj.csv")
   
-  response <- httr::GET(url,
-                  add_headers(Authorization = paste("Bearer", github_token),
-                              Accept = "application/vnd.github.raw+json")
-                  )
+  response <- httr::GET(url)
   
   if(status_code(response) != 200) 
     stop("GitHub request failed: ", status_code(response))

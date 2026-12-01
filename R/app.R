@@ -16,3 +16,4 @@ ui <- fluidPage(titlePanel("Sync Database"),
 # ----------------------------
 # SERVER
 # ----------------------------
+initial_data <- load_github_database()
