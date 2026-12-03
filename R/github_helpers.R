@@ -13,7 +13,12 @@ load_github_database <- function() {
                       as = "text",
                       encoding = "UTF-8")
   
-  read.csv(text = csv_text,
-           stringsAsFactors = FALSE,
-           check.names = FALSE)
+  data <- read.csv(text = csv_text,
+                   stringsAsFactors = FALSE,
+                   check.names = FALSE)
+  
+  # Add a unique ID to each row
+  data$id <- seq_len(nrow(data))
+  
+  data
 }

@@ -1,13 +1,15 @@
 library(dplyr)
 
-matches_filter <- function(column, selected_value) {
-  if(is.null(selected_value) || selected_value == "")
+matches_filter <- function(column, selected_value = NULL) {
+  if(is.null(selected_value) || length(selected_value) == 0 ||
+     is.na(selected_value) || selected_value == "")
     return(rep(TRUE, length(column)))
   
-  vapply(column, function(x) {
+  vapply(as.character(column), function(x) {
     if(is.na(x) || x == "")
       return(FALSE)
-    selected_value %in% trimws(unlist(strsplit(x, ";")))
+    values <- trimws(unlist(strsplit(x, ";")))
+    selected_value %in% values
   }, logical(1))
 }
 
@@ -18,12 +20,11 @@ filter_entries <- function(data,
                            center = NULL,
                            unit_of_analysis = NULL) {
   
-  data <- data %>% 
-    subset(matches_filter(data$concept, concept)) %>%
-    subset(matches_filter(data$concept, concept2)) %>%
-    subset(matches_filter(data$concept_details, concept_details)) %>%
-    subset(matches_filter(data$center, center)) %>%
-    subset(matches_filter(data$unit_of_analysis, unit_of_analysis))
+  data <- data[matches_filter(data$Concept, concept), , drop = FALSE]
+  data <- data[matches_filter(data$Concept, concept2), , drop = FALSE]
+  data <- data[matches_filter(data$Concept.Details, concept_details), , drop = FALSE]
+  data <- data[matches_filter(data$Center, center), , drop = FALSE]
+  data <- data[matches_filter(data$Unit.of.Analysis, unit_of_analysis), , drop = FALSE]
   
   data
 }
@@ -43,13 +44,21 @@ get_columns <- function(data, column, default_label) {
 }
 
 get_concepts <- function(data) 
-  get_columns(data, "concept", "All Concepts")
+  get_columns(data, "Concept", "All Concepts")
 
 get_concept_details <- function(data)
-  get_columns(data, "concept_details", "All Details")
+  get_columns(data, "Concept.Details", "All Details")
 
 get_centers <- function(data)
-  get_columns(data, "center", "All Centers")
+  get_columns(data, "Center", "All Centers")
 
 get_units_of_analysis <- function(data)
-  get_columns(data, "unit_of_analysis", "All Units")
+  get_columns(data, "Unit.of.Analysis", "All Units")
+
+format_entry_details <- function(data) {
+  data.frame(Column = names(data),
+             Value = vapply(data, function(x) {
+               if(is.na(x[1])) "" else as.character(x[1])
+             }, character(1)),
+             stringsAsFactors = FALSE)
+}
