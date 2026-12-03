@@ -195,6 +195,16 @@ server <- function(input, output, session) {
                                  label = "Unit of Analysis:",
                                  choices = uoa_choices,
                                  selected = "All Units"),
+                     checkboxGroupInput(inputId = "display_columns",
+                                        label = "Additional Columns to Display:",
+                                        choices = c(
+                                          "Short.Description" = "Short.Description",
+                                          "Variable.Name" = "Variable.Name",
+                                          "Question.Name" = "Question.Name",
+                                          "Question.Phrasing" = "Question.Phrasing",
+                                          "Survey" = "Survey"
+                                        ),
+                                        selected = c("Short.Description", "Question.Phrasing")),
                      actionButton(inputId = "refresh",
                                   label = "Refresh Data"),
                      downloadButton(outputId = "download_csv",
@@ -215,13 +225,14 @@ server <- function(input, output, session) {
       return(datatable(data, rownames = FALSE))
   
   # Columns displayed in main table
-  display_columns <- c("id",
-                       "Concept",
-                       "Concept.Details",
-                       "Short.Description",
-                       "Question.Phrasing",
-                       "Unit.of.Analysis",
-                       "Center")
+  fixed_columns <- c("id",
+                     "Concept", 
+                     "Concept.Details",
+                     "Unit.of.Analysis",
+                     "Center")
+  
+  selected_columns <- input$display_columns
+  display_columns <- c(fixed_columns, selected_columns)
   
   # Verify requested columns exist
   #missing_columns <- setdiff(display_columns, names(data))
